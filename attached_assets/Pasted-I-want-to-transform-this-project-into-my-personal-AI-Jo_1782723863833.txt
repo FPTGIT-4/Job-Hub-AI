@@ -1,0 +1,357 @@
+I want to transform this project into my personal AI Job Assistant instead of a public job portal.
+
+The website is only for my personal use.
+
+My goal is to find every possible Python, Django and Backend Developer opportunity every day.
+
+====================================================
+USER PROFILE
+====================================================
+
+Skills:
+- Python
+- Django
+- Django REST Framework
+- PostgreSQL
+- HTML
+- CSS
+- Bootstrap
+- Git
+
+Experience:
+Fresher
+
+Preferred Jobs:
+- Python Developer
+- Django Developer
+- Backend Developer
+- Software Engineer (Python)
+- Junior Backend Developer
+- Graduate Software Engineer
+- Trainee Software Engineer
+- Python Internship
+- Django Internship
+
+Preferred Experience
+
+0 Years
+0-1 Years
+1-2 Years
+
+Preferred Locations
+
+Remote
+Anywhere in India
+Kerala
+Bangalore
+Chennai
+Hyderabad
+Pune
+Kochi
+
+====================================================
+DATA COLLECTION
+====================================================
+
+Collect jobs from as many LEGAL sources as possible.
+
+Prioritize:
+
+- Adzuna API
+- Jooble API
+- RemoteOK
+- RemoteOK RSS
+- We Work Remotely RSS
+- Company Career Pages where allowed
+- Public RSS feeds
+- Government internship portals
+- Startup career pages
+
+Never scrape websites that prohibit automated scraping.
+
+Store every job inside PostgreSQL.
+
+Update automatically every 2 hours.
+
+Remove duplicate jobs.
+
+Keep history.
+
+Mark expired jobs.
+
+====================================================
+SEARCH KEYWORDS
+====================================================
+
+Search for
+
+Python Developer
+
+Django Developer
+
+Backend Developer
+
+Software Engineer Python
+
+Junior Python Developer
+
+Graduate Software Engineer
+
+Associate Software Engineer
+
+Python Internship
+
+Django Internship
+
+Junior Backend Engineer
+
+Backend Intern
+
+REST API Developer
+
+Flask Developer
+
+FastAPI Developer
+
+====================================================
+FILTER OUT
+====================================================
+
+Ignore jobs that require
+
+5+ years
+
+Java
+
+PHP
+
+SAP
+
+Sales
+
+Marketing
+
+Finance
+
+HR
+
+Medical
+
+Mechanical
+
+Civil
+
+Electrical
+
+====================================================
+AI FILTERING
+====================================================
+
+Use AI to determine whether the job is suitable for me.
+
+Show
+
+Match Score
+
+Reasons
+
+Missing Skills
+
+Suggested Skills
+
+Difficulty
+
+Who should apply
+
+====================================================
+HOME DASHBOARD
+====================================================
+
+When I login I want to see
+
+Good Morning
+
+New Jobs Today
+
+Remote Jobs
+
+Internships
+
+Jobs matching my skills
+
+Jobs matching 90%+
+
+Jobs added this week
+
+Saved Jobs
+
+Applied Jobs
+
+Rejected Jobs
+
+Interview Scheduled
+
+Offer Received
+
+====================================================
+JOB CARD
+====================================================
+
+Every card should show
+
+Company Logo
+
+Company Name
+
+Job Title
+
+Salary
+
+Experience
+
+Location
+
+Remote Badge
+
+Posted Time
+
+Source Website
+
+Skills
+
+AI Match Score
+
+Bookmark
+
+Apply
+
+====================================================
+DETAIL PAGE
+====================================================
+
+Include
+
+Full Description
+
+AI Summary
+
+Required Skills
+
+Nice to Have
+
+Company Details
+
+Official Apply Link
+
+Benefits
+
+Interview Process
+
+====================================================
+BOOKMARKS
+====================================================
+
+Allow me to save jobs.
+
+====================================================
+APPLICATION TRACKER
+====================================================
+
+Status
+
+Saved
+
+Applied
+
+Interview
+
+Rejected
+
+Offer
+
+Accepted
+
+====================================================
+ANALYTICS
+====================================================
+
+Show
+
+Most Hiring Companies
+
+Most Required Skills
+
+Average Salary
+
+Remote %
+
+Internship %
+
+Top Cities
+
+Top Technologies
+
+====================================================
+NOTIFICATIONS
+====================================================
+
+Notify me when
+
+New Django job appears
+
+New Python job appears
+
+New Remote job appears
+
+New Internship appears
+
+====================================================
+EMAIL SUMMARY
+====================================================
+
+Every morning generate
+
+New Jobs
+
+Best Matches
+
+Remote Jobs
+
+Internships
+
+Companies Hiring
+
+====================================================
+PERFORMANCE
+====================================================
+
+Optimize database.
+
+Use background jobs.
+
+Use caching.
+
+Fast search.
+
+====================================================
+DESIGN
+====================================================
+
+Keep the existing dark theme.
+
+Improve responsiveness.
+
+Add loading skeletons.
+
+Professional animations.
+
+====================================================
+IMPORTANT
+
+This is NOT a public job portal.
+
+This is my personal AI-powered Python/Django Job Assistant.
+
+The priority is finding the highest number of relevant jobs while keeping everything legal and reliable.
+
+Do not invent job data. Use configured APIs, RSS feeds, or approved sources. Build the import system so additional sources can be added easily in the future.

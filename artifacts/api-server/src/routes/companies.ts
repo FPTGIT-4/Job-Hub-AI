@@ -107,6 +107,10 @@ export function formatJob(job: typeof jobsTable.$inferSelect) {
     postedDate: job.postedDate.toISOString(),
     expiryDate: job.expiryDate?.toISOString() ?? null,
     featured: job.featured,
+    matchScore: job.matchScore,
+    matchReasons: job.matchReasons,
+    missingSkills: job.missingSkills,
+    isFiltered: job.isFiltered,
     createdAt: job.createdAt.toISOString(),
   };
 }

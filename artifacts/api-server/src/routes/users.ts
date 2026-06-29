@@ -49,31 +49,63 @@ router.patch("/users/profile", requireAuth, async (req, res): Promise<void> => {
 
 router.get("/users/dashboard", requireAuth, async (req, res): Promise<void> => {
   const userId = req.userId!;
-  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
 
-  // Count jobs added today
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const [{ jobsToday }] = await db.select({ jobsToday: sql<number>`count(*)::int` }).from(jobsTable).where(sql`${jobsTable.postedDate} >= ${yesterday}`);
+  // Date anchors
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+  const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 7);
 
-  // Remote jobs count
-  const [{ remoteJobs }] = await db.select({ remoteJobs: sql<number>`count(*)::int` }).from(jobsTable).where(eq(jobsTable.remote, true));
+  // Parallel stats queries
+  const [
+    [{ newJobsToday }],
+    [{ newJobsThisWeek }],
+    [{ remoteJobs }],
+    [{ internships }],
+    [{ strongMatches }], // 90%+
+    [{ goodMatches }],   // 70-89%
+    [{ bookmarked }],
+    [{ applied }],
+    [{ interview }],
+    [{ rejected }],
+    [{ offerReceived }],
+    [{ accepted }],
+  ] = await Promise.all([
+    db.select({ newJobsToday: sql<number>`count(*)::int` }).from(jobsTable)
+      .where(sql`${jobsTable.postedDate} >= ${yesterday} and not ${jobsTable.isFiltered}`),
+    db.select({ newJobsThisWeek: sql<number>`count(*)::int` }).from(jobsTable)
+      .where(sql`${jobsTable.postedDate} >= ${weekAgo} and not ${jobsTable.isFiltered}`),
+    db.select({ remoteJobs: sql<number>`count(*)::int` }).from(jobsTable)
+      .where(sql`${jobsTable.remote} = true and not ${jobsTable.isFiltered}`),
+    db.select({ internships: sql<number>`count(*)::int` }).from(jobsTable)
+      .where(sql`${jobsTable.employmentType} = 'internship' and not ${jobsTable.isFiltered}`),
+    db.select({ strongMatches: sql<number>`count(*)::int` }).from(jobsTable)
+      .where(sql`${jobsTable.matchScore} >= 90 and not ${jobsTable.isFiltered}`),
+    db.select({ goodMatches: sql<number>`count(*)::int` }).from(jobsTable)
+      .where(sql`${jobsTable.matchScore} >= 70 and not ${jobsTable.isFiltered}`),
+    db.select({ bookmarked: sql<number>`count(*)::int` }).from(savedJobsTable)
+      .where(and(eq(savedJobsTable.userId, userId), eq(savedJobsTable.status, "bookmarked"))),
+    db.select({ applied: sql<number>`count(*)::int` }).from(savedJobsTable)
+      .where(and(eq(savedJobsTable.userId, userId), eq(savedJobsTable.status, "applied"))),
+    db.select({ interview: sql<number>`count(*)::int` }).from(savedJobsTable)
+      .where(and(eq(savedJobsTable.userId, userId), eq(savedJobsTable.status, "interview"))),
+    db.select({ rejected: sql<number>`count(*)::int` }).from(savedJobsTable)
+      .where(and(eq(savedJobsTable.userId, userId), eq(savedJobsTable.status, "rejected"))),
+    db.select({ offerReceived: sql<number>`count(*)::int` }).from(savedJobsTable)
+      .where(and(eq(savedJobsTable.userId, userId), eq(savedJobsTable.status, "offer"))),
+    db.select({ accepted: sql<number>`count(*)::int` }).from(savedJobsTable)
+      .where(and(eq(savedJobsTable.userId, userId), eq(savedJobsTable.status, "accepted"))),
+  ]);
 
-  // Saved job counts by status
-  const [{ bookmarked }] = await db.select({ bookmarked: sql<number>`count(*)::int` }).from(savedJobsTable).where(and(eq(savedJobsTable.userId, userId), eq(savedJobsTable.status, "bookmarked")));
-  const [{ applied }] = await db.select({ applied: sql<number>`count(*)::int` }).from(savedJobsTable).where(and(eq(savedJobsTable.userId, userId), eq(savedJobsTable.status, "applied")));
-  const [{ interview }] = await db.select({ interview: sql<number>`count(*)::int` }).from(savedJobsTable).where(and(eq(savedJobsTable.userId, userId), eq(savedJobsTable.status, "interview")));
+  // Best matching jobs (90%+ score, sorted by score)
+  const bestMatches = await db.select().from(jobsTable)
+    .where(sql`${jobsTable.matchScore} >= 70 and not ${jobsTable.isFiltered}`)
+    .orderBy(sql`${jobsTable.matchScore} desc`, desc(jobsTable.postedDate))
+    .limit(8);
 
-  // Matching jobs based on user preferred skills
-  let matchingJobs: ReturnType<typeof formatJob>[] = [];
-  if (user && user.preferredSkills && user.preferredSkills.length > 0) {
-    const skill = user.preferredSkills[0];
-    const jobs = await db.select().from(jobsTable).where(sql`${jobsTable.skills}::text ilike ${'%' + skill + '%'}`).orderBy(desc(jobsTable.postedDate)).limit(5);
-    matchingJobs = jobs.map(formatJob);
-  } else {
-    const jobs = await db.select().from(jobsTable).orderBy(desc(jobsTable.postedDate)).limit(5);
-    matchingJobs = jobs.map(formatJob);
-  }
+  // New jobs today
+  const newTodayJobs = await db.select().from(jobsTable)
+    .where(sql`${jobsTable.postedDate} >= ${yesterday} and not ${jobsTable.isFiltered}`)
+    .orderBy(sql`coalesce(${jobsTable.matchScore}, 0) desc`, desc(jobsTable.postedDate))
+    .limit(6);
 
   // Recent activity
   const recentSaved = await db.select({
@@ -85,15 +117,27 @@ router.get("/users/dashboard", requireAuth, async (req, res): Promise<void> => {
     createdAt: savedJobsTable.createdAt,
     updatedAt: savedJobsTable.updatedAt,
     job: jobsTable,
-  }).from(savedJobsTable).innerJoin(jobsTable, eq(savedJobsTable.jobId, jobsTable.id)).where(eq(savedJobsTable.userId, userId)).orderBy(desc(savedJobsTable.updatedAt)).limit(5);
+  }).from(savedJobsTable)
+    .innerJoin(jobsTable, eq(savedJobsTable.jobId, jobsTable.id))
+    .where(eq(savedJobsTable.userId, userId))
+    .orderBy(desc(savedJobsTable.updatedAt))
+    .limit(8);
 
   res.json({
-    newJobsToday: jobsToday ?? 0,
+    newJobsToday: newJobsToday ?? 0,
+    newJobsThisWeek: newJobsThisWeek ?? 0,
     remoteJobs: remoteJobs ?? 0,
-    matchingJobs,
+    internships: internships ?? 0,
+    strongMatches: strongMatches ?? 0, // 90%+
+    goodMatches: goodMatches ?? 0,     // 70%+
     bookmarkedCount: bookmarked ?? 0,
     appliedCount: applied ?? 0,
     interviewCount: interview ?? 0,
+    rejectedCount: rejected ?? 0,
+    offerCount: offerReceived ?? 0,
+    acceptedCount: accepted ?? 0,
+    bestMatches: bestMatches.map(formatJob),
+    newTodayJobs: newTodayJobs.map(formatJob),
     recentActivity: recentSaved.map((s) => ({
       id: s.id,
       userId: s.userId,

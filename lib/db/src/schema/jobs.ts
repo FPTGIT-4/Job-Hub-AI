@@ -21,11 +21,18 @@ export const jobsTable = pgTable("jobs", {
   employmentType: text("employment_type").notNull().default("fulltime"),
   category: text("category").notNull().default("general"),
   source: text("source").notNull(),
-  sourceUrl: text("source_url").notNull(),
+  sourceUrl: text("source_url").notNull().unique(),
   postedDate: timestamp("posted_date", { withTimezone: true }).notNull().defaultNow(),
   expiryDate: timestamp("expiry_date", { withTimezone: true }),
   featured: boolean("featured").notNull().default(false),
   aiInsights: text("ai_insights"),
+  // AI match scoring
+  matchScore: integer("match_score"),
+  matchReasons: text("match_reasons").array().notNull().default([]),
+  missingSkills: text("missing_skills").array().notNull().default([]),
+  // Import filtering
+  isFiltered: boolean("is_filtered").notNull().default(false),
+  isExpired: boolean("is_expired").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

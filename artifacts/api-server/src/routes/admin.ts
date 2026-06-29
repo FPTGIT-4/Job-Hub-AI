@@ -1,24 +1,33 @@
 import { Router, type IRouter } from "express";
-import { db, importLogsTable, jobsTable, companiesTable, usersTable, resumesTable } from "@workspace/db";
+import { db, importLogsTable, jobsTable, companiesTable, usersTable } from "@workspace/db";
 import { desc, sql, eq } from "drizzle-orm";
 import { logger } from "../lib/logger";
+import { runImport, getImportStatus } from "../services/importer.js";
 
 const router: IRouter = Router();
 
 router.post("/admin/import", async (req, res): Promise<void> => {
-  const { source = "all" } = req.body;
-  const [log] = await db.insert(importLogsTable).values({ source, status: "running" }).returning();
+  const status = getImportStatus();
+  if (status.isImporting) {
+    res.status(409).json({ message: "Import already running, please wait" });
+    return;
+  }
 
-  // Simulate an import (in production, this would kick off a background task)
-  setTimeout(async () => {
-    try {
-      await db.update(importLogsTable).set({ status: "success", jobsImported: 0 }).where(eq(importLogsTable.id, log.id));
-    } catch (e) {
-      logger.error({ err: e }, "Import simulation failed");
-    }
-  }, 2000);
+  // Run in background, don't wait for it
+  runImport().catch(err => logger.error({ err }, "Manual import failed"));
 
-  res.json({ message: `Import started for source: ${source}` });
+  res.json({ message: "Import started. Check /api/admin/import-status for progress." });
+});
+
+router.get("/admin/import-status", async (_req, res): Promise<void> => {
+  const status = getImportStatus();
+  res.json({
+    isImporting: status.isImporting,
+    lastImportTime: status.lastImportTime?.toISOString() ?? null,
+    nextImportIn: status.lastImportTime
+      ? Math.max(0, Math.round((status.lastImportTime.getTime() + 7200000 - Date.now()) / 60000))
+      : null,
+  });
 });
 
 router.get("/admin/import-logs", async (req, res): Promise<void> => {
@@ -44,7 +53,10 @@ router.get("/admin/stats", async (_req, res): Promise<void> => {
   const [{ totalImports }] = await db.select({ totalImports: sql<number>`count(*)::int` }).from(importLogsTable);
   const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
   const [{ jobsLast24h }] = await db.select({ jobsLast24h: sql<number>`count(*)::int` }).from(jobsTable).where(sql`${jobsTable.postedDate} >= ${yesterday}`);
-  const [{ pendingAiSummaries }] = await db.select({ pendingAiSummaries: sql<number>`count(*)::int` }).from(jobsTable).where(sql`${jobsTable.summary} is null`);
+  const [{ unscored }] = await db.select({ unscored: sql<number>`count(*)::int` }).from(jobsTable).where(sql`${jobsTable.matchScore} is null`);
+  const [{ strongMatches }] = await db.select({ strongMatches: sql<number>`count(*)::int` }).from(jobsTable).where(sql`${jobsTable.matchScore} >= 70 and not ${jobsTable.isFiltered}`);
+
+  const importStatus = getImportStatus();
 
   res.json({
     totalJobs: totalJobs ?? 0,
@@ -52,7 +64,12 @@ router.get("/admin/stats", async (_req, res): Promise<void> => {
     totalCompanies: totalCompanies ?? 0,
     totalImports: totalImports ?? 0,
     jobsLast24h: jobsLast24h ?? 0,
-    pendingAiSummaries: pendingAiSummaries ?? 0,
+    unscoredJobs: unscored ?? 0,
+    strongMatches: strongMatches ?? 0,
+    importStatus: {
+      isImporting: importStatus.isImporting,
+      lastImportTime: importStatus.lastImportTime?.toISOString() ?? null,
+    },
   });
 });
 

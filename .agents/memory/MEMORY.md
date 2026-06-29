@@ -1,0 +1,3 @@
+- [Personal AI Job Assistant](job-assistant-architecture.md) — single-user job aggregator with AI match scoring against Python/Django fresher profile; scheduler runs every 2 hours
+- [Job Import System](job-import-sources.md) — RemoteOK API (tagged) + We Work Remotely RSS are live and free; Adzuna/Jooble activated when ADZUNA_APP_ID/ADZUNA_APP_KEY/JOOBLE_API_KEY env vars are set
+- [Match Scorer Quirks](match-scorer-quirks.md) — employment_type "internship" gives a score bonus; tech-relevance gate required to prevent false positives from non-IT jobs slipping through
