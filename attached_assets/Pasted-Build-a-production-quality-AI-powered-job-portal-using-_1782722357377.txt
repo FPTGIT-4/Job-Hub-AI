@@ -1,0 +1,498 @@
+Build a production-quality AI-powered job portal using Django.
+
+Project Name:
+DjangoJobs AI
+
+Purpose:
+Create a website that only lists IT jobs, especially:
+
+• Python Developer
+• Django Developer
+• Backend Developer
+• FastAPI Developer
+• Flask Developer
+• Software Engineer (Python)
+• Internships
+• Freshers (0–2 years experience)
+
+The website should automatically collect jobs from multiple approved sources such as:
+
+• Adzuna API
+• Jooble API
+• Remote OK
+• RSS feeds from approved job boards
+• Company career pages where access is permitted
+
+Never scrape websites that prohibit automated scraping.
+
+------------------------------------------------
+
+Tech Stack
+
+Backend:
+Django 5
+
+Database:
+PostgreSQL
+
+Frontend:
+Bootstrap 5
+
+Authentication:
+Django Authentication
+
+Background Tasks:
+Celery + Celery Beat
+
+Cache:
+Redis
+
+Deployment:
+Docker support
+
+Environment Variables:
+python-dotenv
+
+------------------------------------------------
+
+Homepage
+
+Modern responsive landing page.
+
+Display
+
+Today's Jobs
+
+This Week
+
+Remote Jobs
+
+Internships
+
+Fresher Jobs
+
+Recently Added
+
+Featured Companies
+
+Search bar
+
+Quick Filters
+
+Python
+
+Django
+
+FastAPI
+
+Flask
+
+Backend
+
+Remote
+
+Internship
+
+0-1 Years
+
+1-2 Years
+
+Kerala
+
+Bangalore
+
+Chennai
+
+Hyderabad
+
+Pune
+
+Delhi
+
+------------------------------------------------
+
+Job Detail Page
+
+Each job should include
+
+Company
+
+Logo
+
+Job Title
+
+Location
+
+Remote or Office
+
+Salary
+
+Experience
+
+Skills
+
+Job Description
+
+AI Summary
+
+Apply Button
+
+Original Source
+
+Date Posted
+
+Deadline (if available)
+
+------------------------------------------------
+
+Search
+
+Implement powerful search with
+
+Keyword
+
+Location
+
+Experience
+
+Remote
+
+Salary
+
+Skills
+
+Company
+
+Date
+
+Pagination
+
+Sorting
+
+------------------------------------------------
+
+AI Features
+
+Generate an AI summary for every imported job.
+
+Display
+
+Required Skills
+
+Nice to Have
+
+Experience
+
+Salary
+
+Who should apply
+
+Difficulty Level
+
+Learning Resources
+
+------------------------------------------------
+
+Resume Matching
+
+Allow users to upload a PDF resume.
+
+AI should calculate
+
+Match Percentage
+
+Missing Skills
+
+Strengths
+
+Weaknesses
+
+Suggested Improvements
+
+------------------------------------------------
+
+Application Tracker
+
+Users can
+
+Bookmark Jobs
+
+Mark Applied
+
+Interview Scheduled
+
+Rejected
+
+Offer Received
+
+Accepted
+
+Display dashboard statistics.
+
+------------------------------------------------
+
+Daily Dashboard
+
+After login display
+
+Good Morning
+
+New Jobs Today
+
+Remote Jobs
+
+Jobs Matching User Skills
+
+Bookmarked Jobs
+
+Applied Jobs
+
+Interview Progress
+
+------------------------------------------------
+
+Notifications
+
+Email notifications
+
+Daily summary
+
+Weekly summary
+
+Notify when jobs match user skills.
+
+------------------------------------------------
+
+Admin Panel
+
+Import Jobs
+
+View Import Logs
+
+Manage Companies
+
+Manage Users
+
+Manage Categories
+
+Manage Skills
+
+Manage Locations
+
+Approve Featured Jobs
+
+------------------------------------------------
+
+Automatic Import
+
+Every hour
+
+Collect jobs from all configured sources.
+
+Remove duplicates.
+
+Update existing jobs.
+
+Delete expired jobs.
+
+Generate AI summaries.
+
+Store everything in PostgreSQL.
+
+------------------------------------------------
+
+Database Models
+
+User
+
+Company
+
+Job
+
+Skill
+
+Category
+
+Location
+
+SavedJob
+
+Application
+
+Resume
+
+Notification
+
+ImportLog
+
+------------------------------------------------
+
+Job Model
+
+Title
+
+Company
+
+Description
+
+Summary
+
+Salary
+
+Currency
+
+Experience
+
+Skills
+
+Location
+
+Remote
+
+Employment Type
+
+Source
+
+Source URL
+
+Posted Date
+
+Expiry Date
+
+Created At
+
+Updated At
+
+------------------------------------------------
+
+Company Model
+
+Name
+
+Logo
+
+Website
+
+Industry
+
+Size
+
+Description
+
+Location
+
+------------------------------------------------
+
+User Profile
+
+Preferred Skills
+
+Preferred Locations
+
+Minimum Salary
+
+Remote Preference
+
+Experience Level
+
+Resume
+
+------------------------------------------------
+
+Analytics Dashboard
+
+Jobs Today
+
+Jobs This Week
+
+Most Hiring Companies
+
+Most Required Skills
+
+Average Salary
+
+Remote Percentage
+
+Top Cities
+
+Most Popular Technologies
+
+------------------------------------------------
+
+UI
+
+Modern
+
+Minimal
+
+Dark Mode
+
+Light Mode
+
+Responsive
+
+Loading Animations
+
+Professional cards
+
+Charts using Chart.js
+
+------------------------------------------------
+
+Security
+
+CSRF Protection
+
+Rate Limiting
+
+Input Validation
+
+Secure Authentication
+
+Password Reset
+
+Email Verification
+
+------------------------------------------------
+
+Performance
+
+Caching
+
+Pagination
+
+Optimized Queries
+
+Background Processing
+
+Lazy Loading
+
+------------------------------------------------
+
+Generate complete Django project.
+
+Create all apps.
+
+Create all models.
+
+Create migrations.
+
+Create Bootstrap templates.
+
+Create API integration services.
+
+Create Celery tasks.
+
+Create admin customization.
+
+Create reusable components.
+
+Generate clean, maintainable code.
+
+Use best Django practices.
+
+Document every module.
+
+Include a README with setup instructions.
+
+The project should be production-ready.

@@ -1,22 +1,28 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: DjangoJobs AI - IT Job Portal API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: jobs
+  - name: companies
+  - name: auth
+  - name: users
+  - name: savedJobs
+  - name: resumes
+  - name: analytics
+  - name: admin
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +30,985 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: List jobs with filters and pagination
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: location
+          schema: { type: string }
+        - in: query
+          name: remote
+          schema: { type: boolean }
+        - in: query
+          name: experience
+          schema: { type: string }
+        - in: query
+          name: skill
+          schema: { type: string }
+        - in: query
+          name: category
+          schema: { type: string }
+        - in: query
+          name: company
+          schema: { type: string }
+        - in: query
+          name: salaryMin
+          schema: { type: integer }
+        - in: query
+          name: sortBy
+          schema: { type: string, enum: [recent, salary, relevance] }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: pageSize
+          schema: { type: integer, default: 20 }
+        - in: query
+          name: dateRange
+          schema: { type: string, enum: [today, week, month] }
+      responses:
+        "200":
+          description: Paginated list of jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobListResponse"
+
+  /jobs/{id}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Get job details
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Job detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobDetail"
+        "404":
+          description: Not found
+
+  /jobs/featured:
+    get:
+      operationId: listFeaturedJobs
+      tags: [jobs]
+      summary: List featured/pinned jobs
+      responses:
+        "200":
+          description: Featured jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+
+  /jobs/recent:
+    get:
+      operationId: listRecentJobs
+      tags: [jobs]
+      summary: Recently added jobs (last 24h)
+      responses:
+        "200":
+          description: Recent jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+
+  /jobs/remote:
+    get:
+      operationId: listRemoteJobs
+      tags: [jobs]
+      summary: Remote-only jobs
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+      responses:
+        "200":
+          description: Remote jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobListResponse"
+
+  /jobs/internships:
+    get:
+      operationId: listInternships
+      tags: [jobs]
+      summary: Internship listings
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+      responses:
+        "200":
+          description: Internships
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobListResponse"
+
+  /jobs/freshers:
+    get:
+      operationId: listFresherJobs
+      tags: [jobs]
+      summary: Jobs for freshers (0-2 years experience)
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+      responses:
+        "200":
+          description: Fresher jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobListResponse"
+
+  /companies:
+    get:
+      operationId: listCompanies
+      tags: [companies]
+      summary: List companies
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+      responses:
+        "200":
+          description: List of companies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Company"
+
+  /companies/{id}:
+    get:
+      operationId: getCompany
+      tags: [companies]
+      summary: Get company detail with jobs
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Company detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyDetail"
+
+  /companies/featured:
+    get:
+      operationId: listFeaturedCompanies
+      tags: [companies]
+      summary: Featured companies for homepage
+      responses:
+        "200":
+          description: Featured companies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Company"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+
+  /users/profile:
+    get:
+      operationId: getUserProfile
+      tags: [users]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    patch:
+      operationId: updateUserProfile
+      tags: [users]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProfileInput"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/dashboard:
+    get:
+      operationId: getUserDashboard
+      tags: [users]
+      summary: Get personalized dashboard data
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserDashboard"
+
+  /saved-jobs:
+    get:
+      operationId: listSavedJobs
+      tags: [savedJobs]
+      summary: List user's saved/tracked jobs
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [bookmarked, applied, interview, rejected, offer, accepted]
+      responses:
+        "200":
+          description: Saved jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedJob"
+
+  /saved-jobs/{jobId}:
+    post:
+      operationId: saveJob
+      tags: [savedJobs]
+      summary: Bookmark or track a job
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavedJobInput"
+      responses:
+        "201":
+          description: Job saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedJob"
+    patch:
+      operationId: updateSavedJob
+      tags: [savedJobs]
+      summary: Update job tracking status
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavedJobInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedJob"
+    delete:
+      operationId: removeSavedJob
+      tags: [savedJobs]
+      summary: Remove saved job
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /resumes:
+    get:
+      operationId: listResumes
+      tags: [resumes]
+      summary: List user resumes
+      responses:
+        "200":
+          description: Resumes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resume"
+
+  /resumes/{resumeId}/match/{jobId}:
+    get:
+      operationId: matchResumeToJob
+      tags: [resumes]
+      summary: AI-powered resume to job match analysis
+      parameters:
+        - in: path
+          name: resumeId
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: jobId
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Match analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeMatch"
+
+  /analytics/overview:
+    get:
+      operationId: getAnalyticsOverview
+      tags: [analytics]
+      summary: Platform analytics overview
+      responses:
+        "200":
+          description: Analytics overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsOverview"
+
+  /analytics/skills:
+    get:
+      operationId: getTopSkills
+      tags: [analytics]
+      summary: Most in-demand skills
+      responses:
+        "200":
+          description: Top skills
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SkillStat"
+
+  /analytics/locations:
+    get:
+      operationId: getTopLocations
+      tags: [analytics]
+      summary: Jobs by top city/location
+      responses:
+        "200":
+          description: Top locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LocationStat"
+
+  /analytics/companies:
+    get:
+      operationId: getTopHiringCompanies
+      tags: [analytics]
+      summary: Most active hiring companies
+      responses:
+        "200":
+          description: Top hiring companies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CompanyStat"
+
+  /admin/import:
+    post:
+      operationId: triggerImport
+      tags: [admin]
+      summary: Manually trigger job import
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportTriggerInput"
+      responses:
+        "200":
+          description: Import started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/import-logs:
+    get:
+      operationId: listImportLogs
+      tags: [admin]
+      summary: List job import logs
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+      responses:
+        "200":
+          description: Import logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ImportLog"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Admin dashboard statistics
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    Job:
+      type: object
+      required: [id, title, companyName, location, remote, employmentType, source, postedDate, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        companyId:
+          type: ["integer", "null"]
+        companyName:
+          type: string
+        companyLogo:
+          type: ["string", "null"]
+        location:
+          type: string
+        remote:
+          type: boolean
+        employmentType:
+          type: string
+          enum: [fulltime, parttime, contract, internship, fresher]
+        experience:
+          type: ["string", "null"]
+        salaryMin:
+          type: ["integer", "null"]
+        salaryMax:
+          type: ["integer", "null"]
+        currency:
+          type: string
+          default: INR
+        skills:
+          type: array
+          items:
+            type: string
+        category:
+          type: string
+        source:
+          type: string
+        sourceUrl:
+          type: string
+        postedDate:
+          type: string
+          format: date-time
+        expiryDate:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        featured:
+          type: boolean
+          default: false
+
+    JobDetail:
+      allOf:
+        - $ref: "#/components/schemas/Job"
+        - type: object
+          properties:
+            description:
+              type: string
+            summary:
+              type: ["string", "null"]
+            aiInsights:
+              $ref: "#/components/schemas/AiInsights"
+            company:
+              $ref: "#/components/schemas/Company"
+
+    AiInsights:
+      type: object
+      properties:
+        requiredSkills:
+          type: array
+          items:
+            type: string
+        niceToHave:
+          type: array
+          items:
+            type: string
+        experienceRequired:
+          type: ["string", "null"]
+        salaryRange:
+          type: ["string", "null"]
+        whoShouldApply:
+          type: ["string", "null"]
+        difficultyLevel:
+          type: ["string", "null"]
+        learningResources:
+          type: array
+          items:
+            type: string
+
+    JobListResponse:
+      type: object
+      required: [jobs, total, page, pageSize, totalPages]
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Job"
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalPages:
+          type: integer
+
+    Company:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        logo:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        industry:
+          type: ["string", "null"]
+        size:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        jobCount:
+          type: integer
+          default: 0
+
+    CompanyDetail:
+      allOf:
+        - $ref: "#/components/schemas/Company"
+        - type: object
+          properties:
+            description:
+              type: ["string", "null"]
+            recentJobs:
+              type: array
+              items:
+                $ref: "#/components/schemas/Job"
+
+    RegisterInput:
+      type: object
+      required: [email, password, name]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        name:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/UserProfile"
+        token:
+          type: string
+
+    UserProfile:
+      type: object
+      required: [id, email, name, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        preferredSkills:
+          type: array
+          items:
+            type: string
+        preferredLocations:
+          type: array
+          items:
+            type: string
+        minSalary:
+          type: ["integer", "null"]
+        remotePreference:
+          type: boolean
+          default: false
+        experienceLevel:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    UserProfileInput:
+      type: object
+      properties:
+        name:
+          type: string
+        preferredSkills:
+          type: array
+          items:
+            type: string
+        preferredLocations:
+          type: array
+          items:
+            type: string
+        minSalary:
+          type: ["integer", "null"]
+        remotePreference:
+          type: boolean
+        experienceLevel:
+          type: ["string", "null"]
+
+    UserDashboard:
+      type: object
+      required: [newJobsToday, remoteJobs, matchingJobs, bookmarkedCount, appliedCount, interviewCount]
+      properties:
+        newJobsToday:
+          type: integer
+        remoteJobs:
+          type: integer
+        matchingJobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Job"
+        bookmarkedCount:
+          type: integer
+        appliedCount:
+          type: integer
+        interviewCount:
+          type: integer
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavedJob"
+
+    SavedJob:
+      type: object
+      required: [id, userId, jobId, status, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        jobId:
+          type: integer
+        status:
+          type: string
+          enum: [bookmarked, applied, interview, rejected, offer, accepted]
+        notes:
+          type: ["string", "null"]
+        job:
+          $ref: "#/components/schemas/Job"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    SavedJobInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [bookmarked, applied, interview, rejected, offer, accepted]
+        notes:
+          type: ["string", "null"]
+
+    Resume:
+      type: object
+      required: [id, userId, fileName, uploadedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        fileName:
+          type: string
+        fileUrl:
+          type: string
+        extractedSkills:
+          type: array
+          items:
+            type: string
+        uploadedAt:
+          type: string
+          format: date-time
+
+    ResumeMatch:
+      type: object
+      required: [matchPercentage, missingSkills, strengths, weaknesses]
+      properties:
+        matchPercentage:
+          type: integer
+        missingSkills:
+          type: array
+          items:
+            type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        weaknesses:
+          type: array
+          items:
+            type: string
+        suggestedImprovements:
+          type: array
+          items:
+            type: string
+
+    AnalyticsOverview:
+      type: object
+      required: [totalJobs, jobsToday, jobsThisWeek, remotePercentage, avgSalary, totalCompanies]
+      properties:
+        totalJobs:
+          type: integer
+        jobsToday:
+          type: integer
+        jobsThisWeek:
+          type: integer
+        remotePercentage:
+          type: number
+        avgSalary:
+          type: ["number", "null"]
+        totalCompanies:
+          type: integer
+
+    SkillStat:
+      type: object
+      required: [skill, count]
+      properties:
+        skill:
+          type: string
+        count:
+          type: integer
+
+    LocationStat:
+      type: object
+      required: [location, count]
+      properties:
+        location:
+          type: string
+        count:
+          type: integer
+
+    CompanyStat:
+      type: object
+      required: [companyName, jobCount]
+      properties:
+        companyId:
+          type: integer
+        companyName:
+          type: string
+        logo:
+          type: ["string", "null"]
+        jobCount:
+          type: integer
+
+    ImportTriggerInput:
+      type: object
+      properties:
+        source:
+          type: string
+          enum: [all, adzuna, remoteok, rss]
+
+    ImportLog:
+      type: object
+      required: [id, source, status, createdAt]
+      properties:
+        id:
+          type: integer
+        source:
+          type: string
+        status:
+          type: string
+          enum: [running, success, failed]
+        jobsImported:
+          type: integer
+        jobsUpdated:
+          type: integer
+        jobsDeleted:
+          type: integer
+        errors:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    AdminStats:
+      type: object
+      required: [totalJobs, totalUsers, totalCompanies, totalImports, pendingAiSummaries]
+      properties:
+        totalJobs:
+          type: integer
+        totalUsers:
+          type: integer
+        totalCompanies:
+          type: integer
+        totalImports:
+          type: integer
+        pendingAiSummaries:
+          type: integer
+        jobsLast24h:
+          type: integer
